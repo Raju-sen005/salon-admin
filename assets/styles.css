@@ -1,0 +1,7 @@
+/* assets/styles.css */
+.sidebar { width: 260px; transition: all .25s ease; }
+.card-shadow { box-shadow: 0 6px 18px rgba(13,17,23,.08); }
+.sidebar a.active { background-color: #e9ecef; font-weight:600; }
+body.dark { background:#0f1724; color:#e6eef8; }
+body.dark .card { background:#0b1220; color:#e6eef8; }
+.badge-darkmode { background: #2b3646; color: #fff; }

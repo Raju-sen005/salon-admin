@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Login — Desi Salon</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"/>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="d-flex align-items-center justify-content-center min-vh-100" style="background:#f1f5f9;">
+  <div class="card shadow-sm p-4" style="width:360px;">
+    <h4 class="mb-3 text-center">Desi Salon — Admin Login</h4>
+
+    <div id="loginAlert" class="alert alert-danger d-none">Invalid credentials</div>
+
+    <form id="loginForm" class="mb-2">
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input id="email" type="email" class="form-control" placeholder="admin@desisalon.com" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input id="password" type="password" class="form-control" placeholder="password" required>
+      </div>
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div><input id="remember" type="checkbox"> <label for="remember">Remember me</label></div>
+        <a href="#" id="forgotLink">Forgot?</a>
+      </div>
+
+      <button class="btn btn-primary w-100" type="submit"><i class="fa fa-right-to-bracket me-2"></i>Login</button>
+    </form>
+
+    <div class="text-center text-muted small">Demo credentials: <b>admin@desisalon.com / password</b></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/scripts.js"></script>
+  <script>
+    // simple login simulation
+    document.getElementById('loginForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const pwd = document.getElementById('password').value.trim();
+      const remember = document.getElementById('remember').checked;
+      const alertEl = document.getElementById('loginAlert');
+
+      if(email === 'admin@desisalon.com' && pwd === 'password'){
+        // save token (simulate)
+        const token = 'demo-admin-token';
+        if(remember) localStorage.setItem('adminToken', token);
+        else sessionStorage.setItem('adminToken', token);
+        window.location.href = 'dashboard.html';
+      } else {
+        alertEl.classList.remove('d-none');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Manage Salons — Desi Salon</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"/>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="d-flex min-vh-100">
+    <aside class="sidebar border-end bg-white p-3">
+      <h2 class="fs-4 fw-bold">Desi Salon</h2>
+      <nav><ul class="nav flex-column gap-1">
+        <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="fa fa-chart-line me-2"></i>Dashboard</a></li>
+        <li class="nav-item"><a href="salons.html" class="nav-link active"><i class="fa fa-store me-2"></i>Salons</a></li>
+        <li class="nav-item"><a href="users.html" class="nav-link"><i class="fa fa-users me-2"></i>Users</a></li>
+        <li class="nav-item"><a href="bookings.html" class="nav-link"><i class="fa fa-calendar-check me-2"></i>Bookings</a></li>
+      </ul></nav>
+    </aside>
+
+    <div class="flex-grow-1">
+      <header class="bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3">
+          <button id="mobileMenuBtn" class="btn btn-outline-secondary d-md-none"><i class="fa fa-bars"></i></button>
+          <h5 class="mb-0 fw-semibold">Salons</h5>
+        </div>
+        <div>
+          <button id="logoutBtn" class="btn btn-outline-secondary btn-sm">Logout</button>
+        </div>
+      </header>
+
+      <main class="p-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="d-flex gap-2 align-items-center">
+            <input id="salonFilter" class="form-select w-auto" style="width:160px;" placeholder="All">
+            <input id="salonSearch" class="form-control w-auto" placeholder="Search salons...">
+          </div>
+          <div class="d-flex gap-2">
+            <button id="exportSalons" class="btn btn-success btn-sm"><i class="fa fa-file-csv me-1"></i>Export CSV</button>
+            <button id="addSalonBtn" class="btn btn-primary btn-sm"><i class="fa fa-plus me-1"></i>Add Salon</button>
+          </div>
+        </div>
+
+        <div class="card card-shadow">
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead class="table-light"><tr><th>ID</th><th>Name</th><th>Owner</th><th>Clients</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="salonTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- View / Edit Modal -->
+  <div class="modal fade" id="salonModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <form id="salonForm">
+          <div class="modal-header"><h5 class="modal-title">Salon Details</h5></div>
+          <div class="modal-body">
+            <input type="hidden" id="salonId">
+            <div class="row g-3">
+              <div class="col-md-6"><label>Name</label><input id="salonName" class="form-control"></div>
+              <div class="col-md-6"><label>Owner</label><input id="salonOwner" class="form-control"></div>
+              <div class="col-md-6"><label>Email</label><input id="salonEmail" class="form-control"></div>
+              <div class="col-md-6"><label>Phone</label><input id="salonPhone" class="form-control"></div>
+              <div class="col-12"><label>Address</label><input id="salonAddress" class="form-control"></div>
+              <div class="col-md-4"><label>Clients</label><input id="salonClients" type="number" class="form-control"></div>
+              <div class="col-md-4"><label>Status</label>
+                <select id="salonStatus" class="form-select"><option value="approved">approved</option><option value="pending">pending</option><option value="blocked">blocked</option></select>
+              </div>
+              <div class="col-12"><label>Services (comma separated)</label><input id="salonServices" class="form-control"></div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button id="saveSalonBtn" type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/scripts.js"></script>
+  <script>
+    Demo.requireAuth();
+    const state = { salons: Demo._data.salons.slice() };
+    const salonTableBody = document.getElementById('salonTableBody');
+    const salonFilter = document.getElementById('salonFilter');
+
+    // populate filter options
+    salonFilter.innerHTML = `<option value="">All</option><option value="approved">Approved</option><option value="pending">Pending</option><option value="blocked">Blocked</option>`;
+    function renderSalons(filter='', search=''){
+      salonTableBody.innerHTML = '';
+      state.salons.filter(s => (filter? s.status===filter : true) && (s.name+s.owner).toLowerCase().includes(search.toLowerCase()))
+      .forEach(s => {
+        salonTableBody.innerHTML += `<tr>
+          <td>${s.id}</td>
+          <td>${s.name}</td>
+          <td>${s.owner}</td>
+          <td>${s.clients}</td>
+          <td><span class="badge bg-${s.status==='approved'?'success': s.status==='blocked'?'danger':'warning'}">${s.status}</span></td>
+          <td>
+            <button class="btn btn-sm btn-outline-secondary viewBtn" data-id="${s.id}"><i class="fa fa-eye"></i></button>
+            <button class="btn btn-sm btn-outline-primary editBtn" data-id="${s.id}"><i class="fa fa-pen"></i></button>
+            <button class="btn btn-sm btn-outline-danger deleteBtn" data-id="${s.id}"><i class="fa fa-trash"></i></button>
+          </td></tr>`;
+      });
+    }
+
+    // initial
+    renderSalons();
+
+    // search & filter
+    document.getElementById('salonSearch').addEventListener('input', e=> renderSalons(salonFilter.value, e.target.value));
+    salonFilter.addEventListener('change', ()=> renderSalons(salonFilter.value, document.getElementById('salonSearch').value));
+
+    // export
+    document.getElementById('exportSalons').addEventListener('click', ()=> Demo.exportToCSV('salons.csv', state.salons.map(s=>({id:s.id,name:s.name,owner:s.owner,email:s.email,phone:s.phone,status:s.status,clients:s.clients}))));
+
+    // add modal
+    const salonModalEl = document.getElementById('salonModal'); const salonModal = new bootstrap.Modal(salonModalEl);
+    document.getElementById('addSalonBtn').addEventListener('click', ()=>{
+      document.getElementById('salonForm').reset(); document.getElementById('salonId').value=''; salonModal.show();
+    });
+
+    // view / edit / delete handlers
+    document.addEventListener('click', (e)=>{
+      if(e.target.closest('.viewBtn') || e.target.classList.contains('viewBtn')){
+        const id = e.target.closest('.viewBtn').dataset.id; const s = state.salons.find(x=>x.id==id);
+        if(s){
+          document.getElementById('salonId').value = s.id;
+          document.getElementById('salonName').value = s.name;
+          document.getElementById('salonOwner').value = s.owner;
+          document.getElementById('salonEmail').value = s.email;
+          document.getElementById('salonPhone').value = s.phone;
+          document.getElementById('salonAddress').value = s.address;
+          document.getElementById('salonClients').value = s.clients;
+          document.getElementById('salonStatus').value = s.status;
+          document.getElementById('salonServices').value = s.services.join(', ');
+          salonModal.show();
+        }
+      }
+      if(e.target.closest('.editBtn') || e.target.classList.contains('editBtn')){
+        const id = e.target.closest('.editBtn').dataset.id;
+        const s = state.salons.find(x=>x.id==id);
+        if(s){
+          document.getElementById('salonId').value = s.id;
+          document.getElementById('salonName').value = s.name;
+          document.getElementById('salonOwner').value = s.owner;
+          document.getElementById('salonEmail').value = s.email;
+          document.getElementById('salonPhone').value = s.phone;
+          document.getElementById('salonAddress').value = s.address;
+          document.getElementById('salonClients').value = s.clients;
+          document.getElementById('salonStatus').value = s.status;
+          document.getElementById('salonServices').value = s.services.join(', ');
+          salonModal.show();
+        }
+      }
+      if(e.target.closest('.deleteBtn') || e.target.classList.contains('deleteBtn')){
+        const id = e.target.closest('.deleteBtn').dataset.id;
+        if(Demo.confirmAction('Are you sure to delete this salon? This action cannot be undone.')){
+          state.salons = state.salons.filter(x=>x.id != id);
+          renderSalons(salonFilter.value, document.getElementById('salonSearch').value);
+        }
+      }
+    });
+
+    // save salon (add/edit)
+    document.getElementById('salonForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const id = document.getElementById('salonId').value;
+      const sObj = {
+        id: id ? Number(id) : (Math.max(...state.salons.map(x=>x.id))+1 || 1),
+        name: document.getElementById('salonName').value,
+        owner: document.getElementById('salonOwner').value,
+        email: document.getElementById('salonEmail').value,
+        phone: document.getElementById('salonPhone').value,
+        address: document.getElementById('salonAddress').value,
+        clients: Number(document.getElementById('salonClients').value || 0),
+        status: document.getElementById('salonStatus').value,
+        services: document.getElementById('salonServices').value.split(',').map(s=>s.trim()).filter(Boolean)
+      };
+      // if edit, replace
+      const idx = state.salons.findIndex(x=>x.id===sObj.id);
+      if(idx > -1) state.salons[idx] = sObj; else state.salons.push(sObj);
+      salonModal.hide();
+      renderSalons(salonFilter.value, document.getElementById('salonSearch').value);
+    });
+
+    // logout & mobile
+    document.getElementById('logoutBtn').addEventListener('click', ()=> Demo.logout());
+    document.getElementById('mobileMenuBtn').onclick = ()=> document.querySelector('.sidebar').classList.toggle('active');
+  </script>
+</body>
+</html>
